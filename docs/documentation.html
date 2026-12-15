@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Documentation — Workflow Agent</title>
+<style>
+  /* ── Reset ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ── Page ── */
+  @page {
+    size: A4;
+    margin: 20mm 18mm 20mm 18mm;
+    @top-center { content: "Workflow Agent — Documentation Technique"; font-size: 9pt; color: #888; }
+    @bottom-right { content: "Page " counter(page) " / " counter(pages); font-size: 9pt; color: #888; }
+  }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.65;
+    color: #1a1a2e;
+    background: #fff;
+  }
+
+  /* ── Cover page ── */
+  .cover {
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 240mm;
+    text-align: center;
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
+    color: white;
+    border-radius: 8px;
+    padding: 40px;
+  }
+  .cover h1 {
+    font-size: 32pt;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 12px;
+    border: none;
+    color: white;
+  }
+  .cover .subtitle {
+    font-size: 14pt;
+    opacity: 0.85;
+    margin-bottom: 40px;
+  }
+  .cover .meta {
+    font-size: 10pt;
+    opacity: 0.7;
+    line-height: 2;
+  }
+  .cover .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 6px 18px;
+    margin: 6px;
+    font-size: 9pt;
+    backdrop-filter: blur(4px);
+  }
+
+  /* ── Titres ── */
+  h1 { font-size: 22pt; color: #1e1b4b; border-bottom: 3px solid #4338ca; padding-bottom: 8px; margin: 28px 0 14px; page-break-after: avoid; }
+  h2 { font-size: 15pt; color: #312e81; border-bottom: 1px solid #c7d2fe; padding-bottom: 4px; margin: 22px 0 10px; page-break-after: avoid; }
+  h3 { font-size: 12pt; color: #4338ca; margin: 16px 0 8px; page-break-after: avoid; }
+  h4 { font-size: 11pt; color: #6d28d9; margin: 12px 0 6px; page-break-after: avoid; }
+
+  /* ── Paragraphes ── */
+  p { margin: 0 0 10px; }
+
+  /* ── Listes ── */
+  ul, ol { margin: 8px 0 12px 22px; }
+  li { margin: 3px 0; }
+
+  /* ── Code ── */
+  code {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 8.5pt;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1px solid #e2e8f0;
+  }
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px 16px;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 12px 0;
+    page-break-inside: avoid;
+    border-left: 4px solid #4338ca;
+  }
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 8pt;
+    line-height: 1.5;
+  }
+
+  /* ── Tables ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 9.5pt;
+    page-break-inside: avoid;
+  }
+  thead tr { background: #312e81; color: white; }
+  th { padding: 8px 10px; text-align: left; font-weight: 600; }
+  td { padding: 7px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  tr:hover td { background: #eef2ff; }
+
+  /* ── Blockquotes / callouts ── */
+  blockquote {
+    border-left: 4px solid #818cf8;
+    background: #eef2ff;
+    padding: 10px 16px;
+    margin: 12px 0;
+    border-radius: 0 6px 6px 0;
+    color: #312e81;
+    font-style: italic;
+  }
+
+  /* ── HR ── */
+  hr { border: none; border-top: 2px solid #e0e7ff; margin: 24px 0; }
+
+  /* ── Liens ── */
+  a { color: #4338ca; text-decoration: none; }
+
+  /* ── TOC ── */
+  .toc { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px 24px; margin: 20px 0 30px; page-break-inside: avoid; }
+  .toc h2 { border: none; margin-top: 0; color: #312e81; font-size: 13pt; }
+  .toc ol { margin-left: 18px; }
+  .toc li { margin: 5px 0; }
+  .toc a { color: #4338ca; }
+
+  /* ── Page break helpers ── */
+  .page-break { page-break-before: always; }
+
+  /* ── Section numbers ── */
+  .section { page-break-inside: avoid; }
+
+  /* ── Info boxes ── */
+  .info-box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    page-break-inside: avoid;
+  }
+  .warning-box {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 12px 0;
+  }
+  strong { color: #1e1b4b; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ PAGE DE COUVERTURE ═══════════════ -->
+<div class="cover">
+  <h1>Workflow Agent</h1>
+  <div class="subtitle">Documentation Technique Complète</div>
+  <div style="margin: 20px 0;">
+    <span class="badge">React 18 + Vite</span>
+    <span class="badge">Fastify 4</span>
+    <span class="badge">TypeScript</span>
+    <span class="badge">Prisma + PostgreSQL</span>
+    <span class="badge">Gmail API</span>
+    <span class="badge">Google Sheets API</span>
+    <span class="badge">OAuth 2.0</span>
+  </div>
+  <div class="meta">
+    <div><strong style="color:white;">Version</strong> 1.0</div>
+    <div><strong style="color:white;">Date</strong> Octobre 2026</div>
+    <div><strong style="color:white;">Scénario prioritaire</strong> Gmail → LLM → Google Sheets</div>
+  </div>
+</div>
+
+<!-- ═══════════════ CONTENU ═══════════════ -->
+<h1>Documentation Technique — Workflow Agent</h1>
+<p><strong>Version</strong> : 1.0<br><strong>Date</strong> : Octobre 2026<br><strong>Auteur</strong> : Équipe Workflow Agent  </p>
+<hr>
+<h2>Table des matières</h2>
+<ol>
+<li><a href="#1-pr%C3%A9sentation-du-projet">Présentation du projet</a></li>
+<li><a href="#2-architecture-globale">Architecture globale</a></li>
+<li><a href="#3-structure-des-r%C3%A9pertoires">Structure des répertoires</a></li>
+<li><a href="#4-paquet-shared">Paquet Shared</a></li>
+<li><a href="#5-backend-fastify">Backend Fastify</a></li>
+<li><a href="#6-moteur-dex%C3%A9cution">Moteur d&#39;exécution</a></li>
+<li><a href="#7-frontend-react">Frontend React</a></li>
+<li><a href="#8-base-de-donn%C3%A9es-prisma">Base de données Prisma</a></li>
+<li><a href="#9-int%C3%A9grations-google-gmail--sheets">Intégrations Google (Gmail + Sheets)</a></li>
+<li><a href="#10-s%C3%A9curit%C3%A9-et-chiffrement">Sécurité et chiffrement</a></li>
+<li><a href="#11-configuration-et-d%C3%A9ploiement">Configuration et déploiement</a></li>
+<li><a href="#12-tests">Tests</a></li>
+<li><a href="#13-sc%C3%A9nario-prioritaire--gmail--llm--sheets">Scénario prioritaire : Gmail → LLM → Sheets</a></li>
+<li><a href="#14-api-reference">API Reference</a></li>
+<li><a href="#15-d%C3%A9pannage">Dépannage</a></li>
+</ol>
+<hr>
+<h2>1. Présentation du projet</h2>
+<p>Workflow Agent est une plateforme d&#39;automatisation visuelle inspirée de n8n. Elle permet à un utilisateur de créer des workflows en reliant visuellement des <strong>déclencheurs</strong> (triggers), des <strong>agents de traitement</strong> et des <strong>actions</strong>, sans écrire de code.</p>
+<h3>Fonctionnalités principales</h3>
+<ul>
+<li><strong>Éditeur visuel</strong> : glisser-déposer de blocs avec React Flow</li>
+<li><strong>Déclencheurs</strong> : Gmail (OAuth 2.0), Telegram, Email IMAP, Webhook HTTP, Planification cron</li>
+<li><strong>Agents</strong> : LLM (Groq, Gemini, Ollama), HTTP Request, Condition, Transform, Google Sheets, Telegram, Email SMTP</li>
+<li><strong>Exécution</strong> : moteur TypeScript asynchrone avec retry, timeout, anti-doublon</li>
+<li><strong>Temps réel</strong> : suivi des exécutions en Server-Sent Events (SSE)</li>
+<li><strong>Sécurité</strong> : tokens OAuth chiffrés AES-256-GCM, isolation par utilisateur</li>
+</ul>
+<h3>Scénario prioritaire</h3>
+<pre><code>[Trigger Gmail] ──► [Agent LLM] ──► [Agent Sheets Append]
+</code></pre>
+<p>Chaque nouvel email Gmail déclenche une analyse IA qui produit un rapport (expéditeur, sujet, date, résumé, infos utiles) inséré automatiquement dans Google Sheets.</p>
+<hr>
+<h2>2. Architecture globale</h2>
+<pre><code>┌─────────────────────────────────────────────────────────────┐
+│                        UTILISATEUR                          │
+└──────────────────────────┬──────────────────────────────────┘
+                           │ HTTPS
+┌──────────────────────────▼──────────────────────────────────┐
+│              Frontend  (React 18 + Vite + React Flow)       │
+│                     port 5173 / nginx:80                    │
+└──────────────────────────┬──────────────────────────────────┘
+                           │ REST API + SSE
+┌──────────────────────────▼──────────────────────────────────┐
+│              Backend  (Fastify 4 + Prisma)                  │
+│                         port 3001                           │
+│  Routes : auth, workflows, agents, triggers, credentials,   │
+│           runs, monitoring, oauth, webhooks, sse, internal  │
+└──────┬───────────────────┬───────────────────────────────────┘
+       │ PostgreSQL         │ HTTP interne (SSE broadcast)
+┌──────▼──────┐   ┌─────────▼────────────────────────────────┐
+│  PostgreSQL │   │    Engine  (TypeScript scheduler)         │
+│    port     │   │    Scheduler → checkGmail / checkTelegram │
+│    5432     │   │    WorkflowExecutor → agents (LLM, Sheets)│
+└─────────────┘   │    → Google APIs (Gmail, Sheets)          │
+                  └──────────────────────────────────────────┘
+</code></pre>
+<h3>Technologies</h3>
+<table>
+<thead>
+<tr>
+<th>Couche</th>
+<th>Technologies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Frontend</td>
+<td>React 18, Vite 5, React Flow 11, TailwindCSS 3, TanStack Query 5, react-hook-form 7, Zod, Recharts, Lucide, Sonner</td>
+</tr>
+<tr>
+<td>Backend</td>
+<td>Fastify 4, @fastify/jwt, @fastify/cors, @fastify/rate-limit, Prisma 5, bcryptjs, nodemailer</td>
+</tr>
+<tr>
+<td>Engine</td>
+<td>TypeScript, node-cron, imap, mailparser, nodemailer</td>
+</tr>
+<tr>
+<td>Shared</td>
+<td>TypeScript, Zod</td>
+</tr>
+<tr>
+<td>Base de données</td>
+<td>PostgreSQL 16</td>
+</tr>
+<tr>
+<td>Infra</td>
+<td>Docker, Docker Compose</td>
+</tr>
+<tr>
+<td>Tests</td>
+<td>Vitest</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>3. Structure des répertoires</h2>
+<pre><code>Workflow_Agent/
+├── .env.example           # Variables d&#39;environnement (template)
+├── .env                   # Variables locales (non versionné)
+├── docker-compose.yml     # Orchestration Docker
+├── README.md              # Guide de démarrage
+├── docs/
+│   └── documentation.md   # Cette documentation
+│
+├── shared/                # Paquet @workflow/shared
+│   ├── src/
+│   │   ├── index.ts       # Exports
+│   │   ├── types.ts       # Interfaces TypeScript
+│   │   ├── schemas.ts     # Schémas de validation Zod
+│   │   ├── graphUtils.ts  # topologicalSort, wouldCreateCycle
+│   │   ├── llmJson.ts     # parseJsonObject (réponse LLM)
+│   │   ├── emailReport.ts # Constantes scénario Gmail→Sheets
+│   │   └── __tests__/     # Tests unitaires Vitest
+│   └── package.json
+│
+├── backend/               # API Fastify
+│   ├── src/
+│   │   ├── index.ts       # Bootstrap serveur
+│   │   ├── lib/
+│   │   │   ├── auth.ts    # Middleware JWT authenticate
+│   │   │   ├── crypto.ts  # AES-256-GCM encrypt/decrypt
+│   │   │   ├── googleAuth.ts  # OAuth Google refresh
+│   │   │   ├── prisma.ts  # Client Prisma singleton
+│   │   │   └── sseManager.ts  # Gestion connexions SSE
+│   │   └── routes/
+│   │       ├── auth.ts        # /api/auth
+│   │       ├── workflows.ts   # /api/workflows
+│   │       ├── triggers.ts    # /api/workflows/:id/triggers
+│   │       ├── agents.ts      # /api/workflows/:id/agents
+│   │       ├── edges.ts       # /api/workflows/:id/edges
+│   │       ├── credentials.ts # /api/credentials
+│   │       ├── runs.ts        # /api/workflows/:id/runs
+│   │       ├── monitoring.ts  # /api/workflows/:id/monitoring
+│   │       ├── oauth.ts       # /api/oauth/google
+│   │       ├── sse.ts         # /api/sse
+│   │       ├── webhooks.ts    # /api/webhooks/:triggerId
+│   │       └── internal.ts    # /api/internal (engine → backend)
+│   └── prisma/
+│       └── schema.prisma  # Schéma base de données
+│
+├── engine/                # Moteur d&#39;exécution
+│   ├── src/
+│   │   ├── index.ts       # Bootstrap moteur
+│   │   ├── executor.ts    # WorkflowExecutor
+│   │   ├── scheduler.ts   # TriggerScheduler
+│   │   ├── agents/
+│   │   │   ├── llm.ts            # Groq / Gemini / Ollama
+│   │   │   ├── http_request.ts   # Requêtes HTTP
+│   │   │   ├── send_email.ts     # SMTP nodemailer
+│   │   │   ├── send_telegram.ts  # Bot Telegram
+│   │   │   ├── condition.ts      # Branchement conditionnel
+│   │   │   ├── transform.ts      # Transformation données
+│   │   │   └── sheets_append.ts  # Google Sheets API v4
+│   │   ├── triggers/
+│   │   │   └── gmail.ts          # Gmail History API
+│   │   └── lib/
+│   │       ├── crypto.ts    # AES-256-GCM (même algo que backend)
+│   │       ├── googleAuth.ts# Refresh token Google
+│   │       ├── logger.ts    # writeLog → Prisma
+│   │       └── prisma.ts    # Client Prisma singleton
+│   └── __tests__/         # Tests Vitest
+│
+└── frontend/              # Application React
+    ├── src/
+    │   ├── App.tsx         # Routes React Router
+    │   ├── main.tsx        # Point d&#39;entrée
+    │   ├── components/
+    │   │   ├── flow/
+    │   │   │   ├── AgentNode.tsx      # Nœud agent (React Flow)
+    │   │   │   ├── TriggerNode.tsx    # Nœud trigger (React Flow)
+    │   │   │   ├── AgentFormPanel.tsx # Panneau édition agent
+    │   │   │   ├── TriggerFormPanel.tsx # Panneau édition trigger
+    │   │   │   ├── AddNodeMenu.tsx    # Modal ajout nœud
+    │   │   │   └── SheetsFields.tsx   # Champs Sheets réutilisables
+    │   │   ├── Layout.tsx
+    │   │   ├── Brand.tsx
+    │   │   └── ConfirmDialog.tsx
+    │   ├── pages/
+    │   │   ├── LoginPage.tsx
+    │   │   ├── DashboardPage.tsx
+    │   │   ├── WorkflowEditorPage.tsx
+    │   │   ├── CredentialsPage.tsx
+    │   │   └── MonitoringPage.tsx
+    │   └── lib/
+    │       ├── api.ts          # Client fetch + JWT
+    │       ├── emailReport.ts  # Re-export constantes shared
+    │       └── utils.ts        # cn, formatDate, STATUS_LABELS…
+    └── package.json
+</code></pre>
+<hr>
+<h2>4. Paquet Shared</h2>
+<p>Le paquet <code>@workflow/shared</code> est partagé entre backend, engine et frontend. Il garantit la cohérence des types et schémas à travers toutes les couches.</p>
+<h3>4.1 Types (<code>types.ts</code>)</h3>
+<p>Interfaces TypeScript miroir du schéma Prisma :</p>
+<pre><code class="language-typescript">// Enums
+type WorkflowStatus = &#39;draft&#39; | &#39;active&#39; | &#39;paused&#39;;
+type TriggerType   = &#39;telegram&#39; | &#39;email_imap&#39; | &#39;webhook&#39; | &#39;schedule&#39; | &#39;gmail&#39;;
+type AgentType     = &#39;llm&#39; | &#39;http_request&#39; | &#39;send_telegram&#39; | &#39;send_email&#39;
+                   | &#39;condition&#39; | &#39;transform&#39; | &#39;sheets_append&#39;;
+type CredentialType = &#39;telegram&#39; | &#39;imap&#39; | &#39;llm&#39; | &#39;http&#39; | &#39;smtp&#39; | &#39;google_oauth&#39;;
+type RunStatus     = &#39;queued&#39; | &#39;running&#39; | &#39;success&#39; | &#39;failed&#39; | &#39;partial&#39;;
+type StepStatus    = &#39;pending&#39; | &#39;running&#39; | &#39;success&#39; | &#39;failed&#39; | &#39;skipped&#39;;
+
+// Entités principales
+interface Trigger  { id, workflow_id, name, type, config, credential_id,
+                     enabled, poll_interval_seconds, cursor, position_x, position_y }
+interface Agent    { id, workflow_id, name, type, instructions, config,
+                     credential_id, input_template, timeout_seconds, max_retries,
+                     enabled, position_x, position_y }
+interface Run      { id, workflow_id, trigger_id, status, trigger_payload,
+                     started_at, finished_at, duration_ms, error_message }
+
+// SSE
+type SSEEvent =
+  | { type: &#39;log&#39;;         data: Log }
+  | { type: &#39;run_update&#39;;  data: Pick&lt;Run, &#39;id&#39;|&#39;status&#39;|&#39;finished_at&#39;|&#39;duration_ms&#39;&gt; }
+  | { type: &#39;step_update&#39;; data: Pick&lt;RunStep, &#39;id&#39;|&#39;run_id&#39;|&#39;agent_id&#39;|&#39;status&#39;&gt; };
+</code></pre>
+<h3>4.2 Schémas Zod (<code>schemas.ts</code>)</h3>
+<p>Validation des entrées API. Extraits clés :</p>
+<pre><code class="language-typescript">// Trigger Gmail
+const GmailTriggerConfigSchema = z.object({
+    filter_from:    z.string().optional(),
+    filter_subject: z.string().optional(),
+    max_results:    z.number().int().min(1).max(50).optional(),
+});
+
+// Agent Sheets Append
+const SheetsAppendAgentConfigSchema = z.object({
+    spreadsheet_id: z.string().min(1),
+    sheet_name:     z.string().optional(),
+    columns:        z.array(z.string().min(1)).min(1),
+});
+
+// Agent LLM
+const LlmAgentConfigSchema = z.object({
+    provider:    z.enum([&#39;groq&#39;, &#39;gemini&#39;, &#39;ollama&#39;]),
+    model:       z.string().min(1),
+    temperature: z.number().min(0).max(2).default(0.7),
+    max_tokens:  z.number().int().min(1).max(32000).default(1000),
+});
+
+// Sauvegarde atomique du graphe
+const SaveGraphSchema = z.object({
+    triggers: z.array(TriggerInGraphSchema),
+    agents:   z.array(AgentInGraphSchema),
+    edges:    z.array(EdgeInGraphSchema),
+});
+</code></pre>
+<h3>4.3 Utilitaires graphe (<code>graphUtils.ts</code>)</h3>
+<pre><code class="language-typescript">// Détecte si l&#39;ajout d&#39;un lien crée un cycle (DFS)
+wouldCreateCycle(edges, newEdge): boolean
+
+// Tri topologique depuis le trigger (BFS)
+topologicalSort(triggerId, edges): string[]  // IDs agents dans l&#39;ordre d&#39;exécution
+</code></pre>
+<h3>4.4 Parsing JSON LLM (<code>llmJson.ts</code>)</h3>
+<pre><code class="language-typescript">// Extrait un objet JSON d&#39;une réponse LLM
+// Gère les fences markdown ```json ... ```
+parseJsonObject(text: string): Record&lt;string, unknown&gt; | null
+</code></pre>
+<h3>4.5 Constantes scénario email (<code>emailReport.ts</code>)</h3>
+<pre><code class="language-typescript">// Prompt système pour l&#39;agent LLM dans le scénario Gmail→Sheets
+EMAIL_REPORT_INSTRUCTIONS: string
+// → Demande un JSON strict : {from, subject, date, summary, useful}
+
+// Colonnes par défaut pour sheets_append
+DEFAULT_SHEETS_COLUMNS: string[]
+// → [&#39;from&#39;, &#39;subject&#39;, &#39;date&#39;, &#39;summary&#39;, &#39;useful&#39;]
+
+// Champs disponibles dans le payload Gmail
+GMAIL_PAYLOAD_FIELDS: string[]
+// → [&#39;from&#39;, &#39;to&#39;, &#39;subject&#39;, &#39;date&#39;, &#39;snippet&#39;, &#39;body&#39;, &#39;text&#39;, ...]
+</code></pre>
+<hr>
+<h2>5. Backend Fastify</h2>
+<h3>5.1 Bootstrap (<code>src/index.ts</code>)</h3>
+<p>Le serveur démarre avec :</p>
+<ul>
+<li><code>@fastify/cors</code> — origine autorisée = <code>FRONTEND_URL</code></li>
+<li><code>@fastify/jwt</code> — secret <code>JWT_SECRET</code>, expiration <code>JWT_EXPIRES_IN</code></li>
+<li><code>@fastify/rate-limit</code> — 200 req/min par IP</li>
+</ul>
+<h3>5.2 Authentification</h3>
+<pre><code>POST /api/auth/register  { email, password }  → { token, user }
+POST /api/auth/login     { email, password }  → { token, user }
+GET  /api/auth/me                             → { id, email }
+</code></pre>
+<p>Le middleware <code>authenticate</code> vérifie le Bearer token JWT sur toutes les routes protégées. Le mot de passe est hashé avec bcrypt (salt=12).</p>
+<h3>5.3 Workflows</h3>
+<table>
+<thead>
+<tr>
+<th>Méthode</th>
+<th>Route</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/workflows</code></td>
+<td>Liste avec compteurs</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/workflows</code></td>
+<td>Créer</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/workflows/:id</code></td>
+<td>Détail avec triggers+agents+edges</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/workflows/:id</code></td>
+<td>Modifier</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/workflows/:id</code></td>
+<td>Supprimer</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/workflows/:id/activate</code></td>
+<td>Activer</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/workflows/:id/pause</code></td>
+<td>Mettre en pause</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/workflows/:id/trigger</code></td>
+<td>Lancement manuel</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/workflows/:id/graph</code></td>
+<td><strong>Sauvegarde atomique</strong></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/workflows/:id/export</code></td>
+<td>Export JSON</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/workflows/import</code></td>
+<td>Import JSON</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/workflows/:id/duplicate</code></td>
+<td>Dupliquer</td>
+</tr>
+</tbody></table>
+<p>La route <code>PUT /graph</code> effectue une transaction Prisma qui efface et recrée triggers, agents et edges en une seule opération atomique. Elle préserve les secrets webhook existants et vérifie l&#39;absence de cycles.</p>
+<h3>5.4 Credentials</h3>
+<pre><code>GET    /api/credentials              → liste (sans données chiffrées)
+POST   /api/credentials              → créer avec chiffrement AES-256
+PATCH  /api/credentials/:id          → modifier
+DELETE /api/credentials/:id          → supprimer
+GET    /api/credentials/:id/google-status → email Google, expiration token
+</code></pre>
+<h3>5.5 OAuth Google</h3>
+<pre><code>GET  /api/oauth/google/authorize   → redirect consent Google
+GET  /api/oauth/google/callback    → échange code → tokens chiffrés
+GET  /api/oauth/google/sheets      → liste onglets d&#39;un classeur
+POST /api/oauth/google/test        → test Gmail profile + Sheets optionnel
+</code></pre>
+<p>Le flow OAuth utilise le paramètre <code>state</code> (base64url) pour transporter <code>userId:credentialName</code> sans session serveur.</p>
+<h3>5.6 SSE (Server-Sent Events)</h3>
+<pre><code>GET /api/sse/workflows/:workflowId/logs?token=&lt;jwt&gt;
+</code></pre>
+<p>Le frontend s&#39;abonne à ce flux pour recevoir en temps réel :</p>
+<ul>
+<li><code>log</code> — entrée de log (info/warn/error)</li>
+<li><code>run_update</code> — changement de statut d&#39;une exécution</li>
+<li><code>step_update</code> — changement de statut d&#39;une étape</li>
+</ul>
+<p>Le moteur poste vers <code>/api/internal/sse/broadcast</code> (clé <code>X-Internal-Key</code>) qui redistribue aux clients SSE connectés.</p>
+<h3>5.7 Webhooks</h3>
+<pre><code>POST /api/webhooks/:triggerId?secret=&lt;secret&gt;
+</code></pre>
+<p>Route publique. Vérifie le secret, crée un Run queued, broadcast SSE. Anti-doublon via timestamp random.</p>
+<hr>
+<h2>6. Moteur d&#39;exécution</h2>
+<h3>6.1 Scheduler (<code>scheduler.ts</code>)</h3>
+<p>Le <code>TriggerScheduler</code> démarre avec le moteur et maintient les planifications :</p>
+<ul>
+<li><strong>Intervalle</strong> (<code>setInterval</code>) : pour telegram, email_imap, gmail — polling selon <code>poll_interval_seconds</code></li>
+<li><strong>Cron</strong> (<code>node-cron</code>) : pour schedule — expression cron arbitraire</li>
+<li><strong>Webhook</strong> : déclenché directement par l&#39;API backend</li>
+</ul>
+<p>Synchronisation toutes les 30 secondes : les triggers désactivés ou appartenant à des workflows inactifs sont retirés ; les nouveaux sont ajoutés.</p>
+<pre><code>fireTrigger(triggerId, payload)
+  1. Vérifie ProcessedEvent (anti-doublon)
+  2. Vérifie MAX_CONCURRENT_RUNS_PER_WORKFLOW = 3
+  3. Crée Run(queued)
+  4. Lance WorkflowExecutor.execute() en arrière-plan
+</code></pre>
+<h3>6.2 WorkflowExecutor (<code>executor.ts</code>)</h3>
+<p>Exécution séquentielle du graphe :</p>
+<pre><code>1. Charger Run + Workflow (triggers, agents, edges)
+2. topologicalSort(trigger_id, edges)  → ordre d&#39;exécution
+3. Pour chaque agent dans l&#39;ordre :
+   a. Déterminer l&#39;input (output du précédent ou merge)
+   b. Résoudre input_template si défini
+   c. Créer RunStep(running)
+   d. Exécuter avec retry (max_retries) et timeout
+   e. Mettre à jour RunStep(success/failed)
+   f. Gérer branches condition (marquer skipped)
+4. Finaliser Run(success/failed/partial)
+5. Broadcast SSE à chaque étape
+</code></pre>
+<p><strong>Résolution de templates</strong> — syntaxe <code>{{variable}}</code> :</p>
+<ul>
+<li><code>{{field}}</code> → champ de l&#39;input courant</li>
+<li><code>{{nested.field}}</code> → chemin imbriqué</li>
+<li><code>{{outputs.agentId.field}}</code> → sortie d&#39;un agent précédent</li>
+</ul>
+<h3>6.3 Agents</h3>
+<h4>Agent LLM (<code>agents/llm.ts</code>)</h4>
+<p>Supporte 3 fournisseurs :</p>
+<table>
+<thead>
+<tr>
+<th>Fournisseur</th>
+<th>Variable</th>
+<th>API</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Groq</td>
+<td><code>GROQ_API_KEY</code></td>
+<td><code>api.groq.com/openai/v1/chat/completions</code></td>
+</tr>
+<tr>
+<td>Google Gemini</td>
+<td><code>GEMINI_API_KEY</code></td>
+<td><code>generativelanguage.googleapis.com</code></td>
+</tr>
+<tr>
+<td>Ollama</td>
+<td><code>OLLAMA_BASE_URL</code></td>
+<td><code>/api/generate</code> (local)</td>
+</tr>
+</tbody></table>
+<p>Prompt = <code>instructions + &quot;---\nEntrée:\n&quot; + input.text</code> (ou JSON sérialisé si pas de champ <code>text</code>).</p>
+<p>La sortie <code>text</code> est analysée par <code>parseJsonObject</code> — si c&#39;est un JSON valide, les champs sont fusionnés dans l&#39;output (permet au step suivant d&#39;accéder directement à <code>from</code>, <code>subject</code>, etc.).</p>
+<h4>Agent Sheets Append (<code>agents/sheets_append.ts</code>)</h4>
+<pre><code>1. ensureFreshGoogleToken(credentialId)  → access_token frais
+2. buildSheetsRow(columns, input)        → tableau de valeurs
+3. POST /v4/spreadsheets/{id}/values/{range}:append
+   valueInputOption=USER_ENTERED
+   insertDataOption=INSERT_ROWS
+4. Retourne { spreadsheet_id, sheet_name, row, updated_range }
+</code></pre>
+<p>La fonction <code>buildSheetsRow</code> parcourt les <code>columns</code> (noms de champs) et lit les valeurs depuis <code>input</code> via chemin imbriqué. Les objets sont sérialisés en JSON string.</p>
+<h4>Agent Condition (<code>agents/condition.ts</code>)</h4>
+<p>Évalue une expression string avec opérateurs :</p>
+<ul>
+<li>Comparaison : <code>===</code>, <code>!==</code>, <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code></li>
+<li>Texte : <code>contains</code>, <code>startsWith</code>, <code>endsWith</code></li>
+</ul>
+<p>Retourne <code>{ result, label, branch: &#39;true&#39; | &#39;false&#39; }</code>. L&#39;executor marque les nœuds de la branche non prise comme <code>skipped</code>.</p>
+<h4>Agent Transform (<code>agents/transform.ts</code>)</h4>
+<p>Opérations en chaîne sur l&#39;objet input :</p>
+<table>
+<thead>
+<tr>
+<th>Op</th>
+<th>Description</th>
+<th>Exemple</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>extract</code></td>
+<td>Extrait un sous-champ comme nouvelle racine</td>
+<td><code>{ op:&quot;extract&quot;, field:&quot;body&quot; }</code></td>
+</tr>
+<tr>
+<td><code>set</code></td>
+<td>Ajoute/écrase un champ</td>
+<td><code>{ op:&quot;set&quot;, field:&quot;ok&quot;, value:true }</code></td>
+</tr>
+<tr>
+<td><code>rename</code></td>
+<td>Renomme un champ</td>
+<td><code>{ op:&quot;rename&quot;, from:&quot;msg&quot;, to:&quot;text&quot; }</code></td>
+</tr>
+<tr>
+<td><code>delete</code></td>
+<td>Supprime un champ</td>
+<td><code>{ op:&quot;delete&quot;, field:&quot;headers&quot; }</code></td>
+</tr>
+<tr>
+<td><code>pick</code></td>
+<td>Garde seulement certains champs</td>
+<td><code>{ op:&quot;pick&quot;, fields:[&quot;from&quot;,&quot;subject&quot;] }</code></td>
+</tr>
+<tr>
+<td><code>template</code></td>
+<td>Construit un nouvel objet JSON</td>
+<td><code>{ op:&quot;template&quot;, output:&quot;{\&quot;x\&quot;:\&quot;{{field}}\&quot;}&quot; }</code></td>
+</tr>
+<tr>
+<td><code>uppercase</code> / <code>lowercase</code> / <code>trim</code></td>
+<td>Transformations texte</td>
+<td></td>
+</tr>
+<tr>
+<td><code>number</code></td>
+<td>Conversion numérique</td>
+<td></td>
+</tr>
+</tbody></table>
+<h3>6.4 Trigger Gmail (<code>triggers/gmail.ts</code>)</h3>
+<p>Utilise l&#39;<strong>API Gmail History</strong> pour ne récupérer que les messages nouveaux depuis la dernière vérification :</p>
+<pre><code>1. Première exécution : initialise cursor = historyId courant
+   (les emails existants ne sont PAS traités)
+2. Exécutions suivantes :
+   GET /gmail/v1/users/me/history?startHistoryId={cursor}&amp;historyTypes=messageAdded
+3. Pour chaque messageId dans history.messagesAdded :
+   GET /gmail/v1/users/me/messages/{id}?format=full
+4. Filtres : DRAFT, TRASH, SPAM → ignorés
+          filter_from, filter_subject → filtre configurable
+5. fireTrigger avec payload complet (from, to, subject, date, body, snippet...)
+6. Mise à jour cursor = nouveau historyId
+</code></pre>
+<p><strong>Anti-doublon</strong> : <code>ProcessedEvent(trigger_id, &quot;gmail_&quot; + messageId)</code> — contrainte unique en base.</p>
+<p><strong>Gestion expiration historyId</strong> : si l&#39;API retourne 404 (historyId trop ancien), le curseur est réinitialisé.</p>
+<hr>
+<h2>7. Frontend React</h2>
+<h3>7.1 Routing</h3>
+<pre><code class="language-typescript">/            → DashboardPage
+/login       → LoginPage
+/workflows/:id        → WorkflowEditorPage
+/workflows/:id/monitoring → MonitoringPage
+/credentials → CredentialsPage
+</code></pre>
+<h3>7.2 Éditeur de workflow (<code>WorkflowEditorPage.tsx</code>)</h3>
+<p>Construit avec React Flow. Les nœuds sont de deux types :</p>
+<ul>
+<li><code>trigger</code> → <code>TriggerNode</code></li>
+<li><code>agent</code> → <code>AgentNode</code></li>
+</ul>
+<p>La connexion entre nœuds appelle <code>POST /api/workflows/:id/edges</code> en temps réel. La suppression d&#39;une arête appelle <code>DELETE /api/workflows/:id/edges/:edgeId</code>.</p>
+<p>Le bouton <strong>Enregistrer</strong> appelle <code>PUT /api/workflows/:id/graph</code> avec tous les nœuds et arêtes (positions incluses).</p>
+<p>Le panneau latéral s&#39;affiche au clic sur un nœud :</p>
+<ul>
+<li><code>TriggerFormPanel</code> — édition trigger + test de connexion</li>
+<li><code>AgentFormPanel</code> — édition agent + test avec input JSON</li>
+</ul>
+<h3>7.3 Nœuds React Flow</h3>
+<p><strong>TriggerNode</strong> : affiche le type, le nom, le statut de connexion (credential_id présent ou type ne nécessitant pas de credential), et le statut du dernier run.</p>
+<p><strong>AgentNode</strong> : affiche le type avec icône colorée, le nom, le badge &quot;Connecté/À connecter&quot;, et le statut de la dernière étape.</p>
+<h3>7.4 AddNodeMenu</h3>
+<p>Modal en 2 étapes :</p>
+<ol>
+<li><strong>Catalogue</strong> — grille des triggers et agents disponibles</li>
+<li><strong>Formulaire</strong> — champs spécifiques au type sélectionné</li>
+</ol>
+<p>Valeurs par défaut intelligentes pour le scénario Gmail→LLM→Sheets :</p>
+<ul>
+<li>LLM : instructions préremplies avec <code>EMAIL_REPORT_INSTRUCTIONS</code></li>
+<li>Sheets : colonnes préremplies avec <code>DEFAULT_SHEETS_COLUMNS</code></li>
+</ul>
+<h3>7.5 Page Connexions (<code>CredentialsPage.tsx</code>)</h3>
+<p>Affiche une carte par type de service. Pour Google :</p>
+<ul>
+<li>Bouton <strong>Connecter avec Google</strong> → flow OAuth (redirect + callback)</li>
+<li>Affiche l&#39;email du compte Google associé</li>
+<li>Détecte si le token est expiré</li>
+<li>Bouton <strong>Tester</strong> → appelle <code>/api/oauth/google/test</code></li>
+</ul>
+<h3>7.6 Client API (<code>lib/api.ts</code>)</h3>
+<p>Wrapper fetch avec :</p>
+<ul>
+<li>Injection automatique du Bearer token JWT (localStorage)</li>
+<li>Redirection vers <code>/login</code> sur 401</li>
+<li>Parsing JSON des erreurs</li>
+</ul>
+<hr>
+<h2>8. Base de données Prisma</h2>
+<h3>8.1 Schéma complet</h3>
+<pre><code>User ──&lt; Workflow ──&lt; Trigger ──&lt; Run ──&lt; RunStep
+                  ──&lt; Agent
+                  ──&lt; Edge
+                  ──&lt; Log
+         Trigger ──&lt; ProcessedEvent
+User ──&lt; Credential
+Trigger ──&gt; Credential (optionnel)
+Agent   ──&gt; Credential (optionnel)
+</code></pre>
+<h3>8.2 Modèles clés</h3>
+<h4>Trigger</h4>
+<pre><code class="language-prisma">model Trigger {
+  id                    String      @id @default(uuid())
+  workflow_id           String
+  type                  TriggerType  // telegram|email_imap|webhook|schedule|gmail
+  config                Json         // config spécifique au type
+  credential_id         String?
+  enabled               Boolean      @default(true)
+  poll_interval_seconds Int          @default(60)
+  cursor                String?      // Gmail: historyId | Telegram: update_id | IMAP: UID
+  last_checked_at       DateTime?
+  position_x            Float
+  position_y            Float
+  processed_events      ProcessedEvent[]
+}
+</code></pre>
+<h4>ProcessedEvent (anti-doublon)</h4>
+<pre><code class="language-prisma">model ProcessedEvent {
+  id          String   @id @default(uuid())
+  trigger_id  String
+  external_id String    // &quot;gmail_{messageId}&quot; | &quot;{update_id}&quot; | &quot;email_{uid}&quot;
+  created_at  DateTime @default(now())
+
+  @@unique([trigger_id, external_id])
+}
+</code></pre>
+<h4>Run</h4>
+<pre><code class="language-prisma">model Run {
+  id              String    @id @default(uuid())
+  workflow_id     String
+  trigger_id      String
+  status          RunStatus  // queued|running|success|failed|partial
+  trigger_payload Json       // payload complet du trigger
+  started_at      DateTime?
+  finished_at     DateTime?
+  duration_ms     Int?
+  error_message   String?
+  steps           RunStep[]
+}
+</code></pre>
+<h3>8.3 Migrations</h3>
+<pre><code class="language-bash"># Créer une migration
+cd backend &amp;&amp; npx prisma migrate dev --name nom_migration
+
+# Appliquer en production
+npx prisma migrate deploy
+
+# Générer le client Prisma
+npx prisma generate
+
+# Visualiser les données
+npx prisma studio
+</code></pre>
+<hr>
+<h2>9. Intégrations Google (Gmail + Sheets)</h2>
+<h3>9.1 Flow OAuth 2.0</h3>
+<pre><code>Utilisateur         Frontend          Backend           Google
+     │                  │                 │                │
+     │──Clic &quot;Connecter&quot;►│                 │                │
+     │                  │──GET /authorize─►│                │
+     │                  │                 │──redirect─────►│
+     │◄─────────────────────────────────────consent screen─│
+     │──Autorisation────────────────────────────────────── │
+     │                  │                 │◄──callback code─│
+     │                  │                 │──POST /token───►│
+     │                  │                 │◄──access+refresh│
+     │                  │                 │──encrypt tokens─│
+     │                  │                 │──Prisma.create──│
+     │◄───────redirect /credentials?oauth_success=1────────│
+</code></pre>
+<p><strong>Scopes demandés</strong> :</p>
+<ul>
+<li><code>https://www.googleapis.com/auth/gmail.readonly</code></li>
+<li><code>https://www.googleapis.com/auth/spreadsheets</code></li>
+<li><code>https://www.googleapis.com/auth/userinfo.email</code></li>
+</ul>
+<h3>9.2 Renouvellement automatique des tokens</h3>
+<pre><code class="language-typescript">async function ensureFreshGoogleToken(credentialId: string): Promise&lt;string&gt; {
+    // 1. Charger les tokens chiffrés depuis Prisma
+    const tokenData = await loadGoogleTokens(credentialId);
+    
+    // 2. Si valide encore 2 minutes → retourner access_token directement
+    if (Date.now() &lt; tokenData.expiry_date - 120_000) {
+        return tokenData.access_token;
+    }
+    
+    // 3. Sinon → POST /oauth2/token avec refresh_token
+    // 4. Mettre à jour access_token chiffré en base
+    // 5. Retourner le nouveau access_token
+}
+</code></pre>
+<h3>9.3 Gmail History API</h3>
+<p>L&#39;API Gmail History est préférée au polling classique car :</p>
+<ul>
+<li>Retourne uniquement les <strong>nouveaux messages</strong> depuis le dernier <code>historyId</code></li>
+<li>Consomme peu de quota (1 requête au lieu d&#39;une liste complète)</li>
+<li>Pas de retraitement des anciens emails</li>
+</ul>
+<p><strong>Gestion du curseur</strong> :</p>
+<ul>
+<li>Premier appel : <code>GET /gmail/v1/users/me/profile</code> → sauvegarde <code>historyId</code> comme curseur initial</li>
+<li>Appels suivants : <code>GET /gmail/v1/users/me/history?startHistoryId={cursor}&amp;historyTypes=messageAdded</code></li>
+<li>Si 404 (historyId trop ancien, &gt; 7 jours sans vérification) : reset curseur</li>
+</ul>
+<p><strong>Payload produit par le trigger Gmail</strong> :</p>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;gmail&quot;,
+  &quot;message_id&quot;: &quot;18df3a...&quot;,
+  &quot;thread_id&quot;: &quot;18df3a...&quot;,
+  &quot;from&quot;: &quot;expediteur@example.com&quot;,
+  &quot;to&quot;: &quot;moi@example.com&quot;,
+  &quot;subject&quot;: &quot;Sujet de l&#39;email&quot;,
+  &quot;date&quot;: &quot;Mon, 27 Oct 2026 10:00:00 +0000&quot;,
+  &quot;snippet&quot;: &quot;Aperçu du message...&quot;,
+  &quot;body&quot;: &quot;Corps complet du message en texte&quot;,
+  &quot;text&quot;: &quot;Corps complet du message en texte&quot;,
+  &quot;body_html&quot;: &quot;&lt;html&gt;...&lt;/html&gt;&quot;,
+  &quot;message_id_header&quot;: &quot;&lt;unique@message.id&gt;&quot;,
+  &quot;labels&quot;: [&quot;INBOX&quot;, &quot;UNREAD&quot;],
+  &quot;internal_date&quot;: &quot;2026-10-27T10:00:00.000Z&quot;
+}
+</code></pre>
+<h3>9.4 Google Sheets API v4</h3>
+<p>L&#39;agent <code>sheets_append</code> utilise le endpoint <code>values.append</code> :</p>
+<pre><code>POST https://sheets.googleapis.com/v4/spreadsheets/{spreadsheetId}/values/{range}:append
+     ?valueInputOption=USER_ENTERED
+     &amp;insertDataOption=INSERT_ROWS
+
+Body: { &quot;values&quot;: [[&quot;val1&quot;, &quot;val2&quot;, &quot;val3&quot;, ...]] }
+</code></pre>
+<p>Le paramètre <code>range</code> (ex : <code>Sheet1!A1</code>) indique la feuille de destination. <code>INSERT_ROWS</code> ajoute toujours une nouvelle ligne sans écraser les données existantes.</p>
+<p><strong>Prérequis classeur</strong> :</p>
+<ul>
+<li>L&#39;agent doit avoir accès au classeur (partagé avec le compte Google ou propriétaire)</li>
+<li>Les en-têtes de colonnes doivent être créés manuellement dans Sheets</li>
+<li>L&#39;ID du classeur est extrait de l&#39;URL : <code>docs.google.com/spreadsheets/d/**{ID}**/edit</code></li>
+</ul>
+<hr>
+<h2>10. Sécurité et chiffrement</h2>
+<h3>10.1 Chiffrement AES-256-GCM</h3>
+<p>Tous les secrets (tokens OAuth, mots de passe IMAP/SMTP, clés API) sont chiffrés avec AES-256-GCM avant stockage :</p>
+<pre><code class="language-typescript">// Format stocké : iv:authTag:encrypted (tout en hex)
+encrypt(plaintext: string): string
+decrypt(ciphertext: string): string
+
+// La clé est dérivée de ENCRYPTION_KEY via SHA-256
+// → garantit toujours 32 bytes quelle que soit la longueur de la variable
+</code></pre>
+<h3>10.2 Protection des tokens dans les logs</h3>
+<pre><code class="language-typescript">// Dans googleHttpError() :
+const safe = body.replace(/ya29\.[A-Za-z0-9._~-]+/g, &#39;[REDACTED]&#39;).slice(0, 280);
+</code></pre>
+<p>Les access tokens Google (<code>ya29.*</code>) sont automatiquement masqués dans tous les messages d&#39;erreur loggés.</p>
+<h3>10.3 Isolation utilisateurs</h3>
+<ul>
+<li>Chaque requête authentifiée vérifie <code>user_id</code> : un utilisateur ne peut accéder qu&#39;à ses propres workflows, credentials et runs</li>
+<li>Le moteur d&#39;exécution accède directement à la base (pas de contexte utilisateur) — mais les credentials sont référencés par UUID et accessibles uniquement via les workflows autorisés</li>
+<li>Les routes internes (engine → backend) sont protégées par <code>X-Internal-Key</code></li>
+</ul>
+<h3>10.4 Rate limiting</h3>
+<p>200 requêtes par minute par IP (configurable dans <code>backend/src/index.ts</code>).</p>
+<h3>10.5 Anti-doublon des événements</h3>
+<pre><code class="language-prisma">@@unique([trigger_id, external_id])
+</code></pre>
+<p>Empêche qu&#39;un même email Gmail (ou message Telegram, etc.) déclenche plusieurs exécutions, même en cas de redémarrage du moteur.</p>
+<hr>
+<h2>11. Configuration et déploiement</h2>
+<h3>11.1 Variables d&#39;environnement</h3>
+<pre><code class="language-bash"># Base de données
+DATABASE_URL=&quot;postgresql://user:pass@host:5432/db&quot;
+
+# JWT (min. 32 caractères)
+JWT_SECRET=&quot;...&quot;
+JWT_EXPIRES_IN=&quot;7d&quot;
+
+# Chiffrement (exactement 32 caractères)
+ENCRYPTION_KEY=&quot;...&quot;
+
+# Communication interne engine ↔ backend
+INTERNAL_KEY=&quot;...&quot;
+
+# Backend
+PORT=3001
+FRONTEND_URL=&quot;http://localhost:5173&quot;
+
+# Frontend
+VITE_API_URL=&quot;http://localhost:3001&quot;
+
+# Google OAuth
+GOOGLE_CLIENT_ID=&quot;...&quot;
+GOOGLE_CLIENT_SECRET=&quot;...&quot;
+GOOGLE_REDIRECT_URI=&quot;http://localhost:3001/api/oauth/google/callback&quot;
+
+# LLM (au moins un)
+GROQ_API_KEY=&quot;...&quot;
+GEMINI_API_KEY=&quot;...&quot;
+OLLAMA_BASE_URL=&quot;http://localhost:11434&quot;
+
+# SMTP (optionnel, pour send_email)
+SMTP_HOST=&quot;...&quot;
+SMTP_PORT=587
+SMTP_USER=&quot;...&quot;
+SMTP_PASS=&quot;...&quot;
+SMTP_FROM=&quot;...&quot;
+</code></pre>
+<h3>11.2 Démarrage Docker</h3>
+<pre><code class="language-bash"># Copier et configurer
+cp .env.example .env
+# Éditer .env
+
+# Démarrer
+docker compose up -d
+
+# Logs
+docker compose logs -f backend
+docker compose logs -f engine
+</code></pre>
+<h3>11.3 Démarrage développement</h3>
+<pre><code class="language-bash"># Terminal 1 — PostgreSQL
+docker compose up postgres -d
+
+# Terminal 2 — Backend
+cd backend
+npm install
+npx prisma migrate deploy
+npm run dev
+
+# Terminal 3 — Engine
+cd engine
+npm install
+npm run dev
+
+# Terminal 4 — Frontend
+cd frontend
+npm install
+npm run dev
+</code></pre>
+<h3>11.4 Première migration base de données</h3>
+<pre><code class="language-bash">cd backend
+npx prisma migrate dev --name init
+npx prisma generate
+</code></pre>
+<hr>
+<h2>12. Tests</h2>
+<h3>12.1 Lancer les tests</h3>
+<pre><code class="language-bash"># Tests shared (55 tests)
+cd shared &amp;&amp; npm test
+
+# Tests engine (61 tests)
+cd engine &amp;&amp; npm test
+</code></pre>
+<h3>12.2 Couverture tests engine</h3>
+<table>
+<thead>
+<tr>
+<th>Fichier test</th>
+<th>Ce qui est testé</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>executor.test.ts</code></td>
+<td><code>resolveInputTemplate</code>, anti-doublon ProcessedEvent</td>
+</tr>
+<tr>
+<td><code>condition.test.ts</code></td>
+<td>Tous les opérateurs de l&#39;agent Condition</td>
+</tr>
+<tr>
+<td><code>gmail.test.ts</code></td>
+<td><code>extractEmailBody</code>, <code>shouldSkipGmailMessage</code></td>
+</tr>
+<tr>
+<td><code>sheets.test.ts</code></td>
+<td><code>buildSheetsRow</code> (mapping colonnes, sérialisation)</td>
+</tr>
+<tr>
+<td><code>googleAuth.test.ts</code></td>
+<td><code>googleHttpError</code> (masquage tokens, codes HTTP)</td>
+</tr>
+<tr>
+<td><code>emailReport.test.ts</code></td>
+<td>Scénario Gmail→LLM→Sheets complet (21 tests)</td>
+</tr>
+</tbody></table>
+<h3>12.3 Couverture tests shared</h3>
+<table>
+<thead>
+<tr>
+<th>Fichier test</th>
+<th>Ce qui est testé</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>schemas.test.ts</code></td>
+<td>Validation Zod de toutes les configs (35 tests)</td>
+</tr>
+<tr>
+<td><code>graphUtils.test.ts</code></td>
+<td>Cycle detection, topological sort</td>
+</tr>
+<tr>
+<td><code>llmJson.test.ts</code></td>
+<td>parseJsonObject (fences markdown, JSON invalide)</td>
+</tr>
+<tr>
+<td><code>emailReport.test.ts</code></td>
+<td>Constantes DEFAULT_SHEETS_COLUMNS, EMAIL_REPORT_INSTRUCTIONS</td>
+</tr>
+<tr>
+<td><code>sanity.test.ts</code></td>
+<td>Sanity check exports</td>
+</tr>
+</tbody></table>
+<h3>12.4 Tests manuels recommandés</h3>
+<ol>
+<li><strong>OAuth Google</strong> : connexion complète Gmail + vérifier email affiché dans Credentials</li>
+<li><strong>Trigger Gmail</strong> : activer workflow, envoyer un email, vérifier Run créé</li>
+<li><strong>Agent LLM</strong> : tester avec input <code>{&quot;text&quot;: &quot;Bonjour depuis test@test.com, sujet : Facture 300€&quot;}</code>, vérifier JSON en sortie</li>
+<li><strong>Agent Sheets</strong> : vérifier qu&#39;une ligne est ajoutée dans le classeur configuré</li>
+<li><strong>Anti-doublon</strong> : relancer le trigger deux fois avec le même message_id → une seule ligne Sheets</li>
+</ol>
+<hr>
+<h2>13. Scénario prioritaire : Gmail → LLM → Sheets</h2>
+<h3>13.1 Vue d&#39;ensemble</h3>
+<pre><code>┌─────────────────┐     ┌──────────────────┐     ┌──────────────────┐
+│  Trigger Gmail  │────►│   Agent LLM      │────►│  Sheets Append   │
+│                 │     │  (Groq/Gemini)   │     │                  │
+│ - Polling 120s  │     │ - Analyse email  │     │ - 1 ligne/email  │
+│ - cursor Gmail  │     │ - JSON strict    │     │ - 5 colonnes     │
+│ - filtre opt.   │     │ - parseJsonObject│     │ - OAuth Google   │
+└─────────────────┘     └──────────────────┘     └──────────────────┘
+</code></pre>
+<h3>13.2 Payload à chaque étape</h3>
+<p><strong>Étape 1 — Sortie du trigger Gmail</strong> :</p>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;gmail&quot;,
+  &quot;from&quot;: &quot;client@example.com&quot;,
+  &quot;subject&quot;: &quot;Commande urgente #4521&quot;,
+  &quot;date&quot;: &quot;Mon, 27 Oct 2026 10:00:00 +0000&quot;,
+  &quot;body&quot;: &quot;Bonjour, je souhaite commander...&quot;,
+  &quot;text&quot;: &quot;Bonjour, je souhaite commander...&quot;,
+  &quot;snippet&quot;: &quot;Bonjour, je souhaite commander...&quot;
+}
+</code></pre>
+<p><strong>Étape 2 — Sortie de l&#39;agent LLM</strong> (après <code>parseJsonObject</code>) :</p>
+<pre><code class="language-json">{
+  &quot;text&quot;: &quot;{\&quot;from\&quot;:\&quot;client@example.com\&quot;,...}&quot;,
+  &quot;model&quot;: &quot;llama-3.1-8b-instant&quot;,
+  &quot;provider&quot;: &quot;groq&quot;,
+  &quot;from&quot;: &quot;client@example.com&quot;,
+  &quot;subject&quot;: &quot;Commande urgente #4521&quot;,
+  &quot;date&quot;: &quot;27/10/2026&quot;,
+  &quot;summary&quot;: &quot;Le client souhaite passer une commande urgente (réf. #4521).&quot;,
+  &quot;useful&quot;: &quot;Urgence signalée, commande #4521, attente de confirmation.&quot;
+}
+</code></pre>
+<p><strong>Étape 3 — Ligne insérée dans Sheets</strong> :</p>
+<pre><code>| from                | subject                 | date       | summary                           | useful                          |
+| client@example.com  | Commande urgente #4521  | 27/10/2026 | Le client souhaite passer une...  | Urgence signalée, commande #... |
+</code></pre>
+<h3>13.3 Instructions LLM</h3>
+<p>Le prompt système (<code>EMAIL_REPORT_INSTRUCTIONS</code>) demande :</p>
+<pre><code>Tu analyses un email. Réponds UNIQUEMENT avec un objet JSON valide
+(sans markdown, sans texte avant ou après) de la forme exacte :
+{&quot;from&quot;:&quot;expéditeur complet&quot;,&quot;subject&quot;:&quot;sujet&quot;,&quot;date&quot;:&quot;date de l&#39;email&quot;,
+ &quot;summary&quot;:&quot;résumé en 2-3 phrases&quot;,&quot;useful&quot;:&quot;informations utiles : montant,
+ échéance, action demandée, lien important, etc.&quot;}
+</code></pre>
+<h3>13.4 Construction du workflow pas à pas</h3>
+<ol>
+<li><strong>Connexions</strong> → Connecter avec Google (une seule fois pour Gmail + Sheets)</li>
+<li><strong>Nouveau workflow</strong> → nommer &quot;Analyse Emails Gmail&quot;</li>
+<li><strong>+ Ajouter un bloc</strong> → Déclencheurs → Gmail :<ul>
+<li>Connexion Google : sélectionner le compte</li>
+<li>Intervalle : 120 secondes</li>
+</ul>
+</li>
+<li><strong>+ Ajouter un bloc</strong> → Agents → LLM (IA) :<ul>
+<li>Fournisseur : Groq</li>
+<li>Modèle : <code>llama-3.1-8b-instant</code></li>
+<li>Instructions : cliquer &quot;Utiliser le prompt rapport email&quot;</li>
+</ul>
+</li>
+<li><strong>+ Ajouter un bloc</strong> → Agents → Google Sheets :<ul>
+<li>Connexion Google : même compte</li>
+<li>ID classeur : copier depuis l&#39;URL Sheets</li>
+<li>Feuille : <code>Sheet1</code> (ou charger via &quot;Lister les feuilles&quot;)</li>
+<li>Colonnes : <code>from, subject, date, summary, useful</code></li>
+</ul>
+</li>
+<li><strong>Relier</strong> : Gmail → LLM → Sheets (glisser les handles)</li>
+<li><strong>Enregistrer</strong> puis <strong>Activer</strong></li>
+</ol>
+<hr>
+<h2>14. API Reference</h2>
+<h3>14.1 Authentification</h3>
+<p>Toutes les routes (sauf <code>/api/auth/*</code>, <code>/api/webhooks/*</code>) requièrent :</p>
+<pre><code>Authorization: Bearer &lt;jwt_token&gt;
+</code></pre>
+<h3>14.2 Codes d&#39;erreur</h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>VALIDATION_ERROR</code></td>
+<td>Corps de requête invalide (détails dans <code>details</code>)</td>
+</tr>
+<tr>
+<td><code>NOT_FOUND</code></td>
+<td>Ressource introuvable</td>
+</tr>
+<tr>
+<td><code>UNAUTHORIZED</code></td>
+<td>Token JWT absent ou invalide</td>
+</tr>
+<tr>
+<td><code>FORBIDDEN</code></td>
+<td>Clé interne invalide</td>
+</tr>
+<tr>
+<td><code>CYCLE_DETECTED</code></td>
+<td>L&#39;arête créerait un cycle dans le graphe</td>
+</tr>
+<tr>
+<td><code>EMAIL_TAKEN</code></td>
+<td>Email déjà utilisé à l&#39;inscription</td>
+</tr>
+<tr>
+<td><code>INACTIVE</code></td>
+<td>Workflow inactif (pour le déclenchement manuel)</td>
+</tr>
+<tr>
+<td><code>NO_TRIGGER</code></td>
+<td>Aucun trigger actif dans le workflow</td>
+</tr>
+</tbody></table>
+<h3>14.3 Format de réponse d&#39;erreur</h3>
+<pre><code class="language-json">{
+  &quot;code&quot;: &quot;VALIDATION_ERROR&quot;,
+  &quot;message&quot;: &quot;Données invalides&quot;,
+  &quot;details&quot;: {
+    &quot;fieldErrors&quot;: { &quot;name&quot;: [&quot;Nom requis&quot;] }
+  }
+}
+</code></pre>
+<h3>14.4 Pagination runs</h3>
+<pre><code>GET /api/workflows/:id/runs?page=1&amp;pageSize=20&amp;status=failed&amp;from=2026-01-01&amp;to=2026-12-31
+</code></pre>
+<hr>
+<h2>15. Dépannage</h2>
+<h3>Le trigger Gmail ne se déclenche pas</h3>
+<ol>
+<li>Vérifier que le workflow est <strong>Actif</strong> (pas &quot;Brouillon&quot; ou &quot;En pause&quot;)</li>
+<li>Vérifier que le trigger Gmail est <strong>activé</strong> (toggle dans TriggerFormPanel)</li>
+<li>Tester la connexion Gmail dans <strong>Connexions</strong> → Tester</li>
+<li>Vérifier les logs du moteur : <code>docker compose logs engine -f</code></li>
+<li>Si &quot;Token expiré&quot; : aller dans <strong>Connexions</strong> → <strong>Reconnecter</strong></li>
+<li>Le curseur est initialisé au premier cycle — envoyer un email <strong>après</strong> l&#39;activation</li>
+</ol>
+<h3>L&#39;agent LLM ne produit pas de JSON</h3>
+<ol>
+<li>Vérifier les instructions dans le panneau de l&#39;agent LLM</li>
+<li>Cliquer <strong>&quot;Utiliser le prompt rapport email&quot;</strong> pour réinitialiser</li>
+<li>Tester l&#39;agent avec <code>{&quot;text&quot;:&quot;email de test de client@ex.com&quot;}</code> dans la zone de test</li>
+<li>Si Groq : vérifier que <code>GROQ_API_KEY</code> est défini</li>
+<li>Si Gemini : vérifier <code>GEMINI_API_KEY</code></li>
+</ol>
+<h3>L&#39;agent Sheets ne peut pas écrire</h3>
+<ol>
+<li>Vérifier que le classeur est accessible par le compte Google connecté</li>
+<li>Vérifier l&#39;ID du classeur (extrait de l&#39;URL)</li>
+<li>Cliquer <strong>&quot;Lister les feuilles&quot;</strong> pour tester la connexion au classeur</li>
+<li>En cas d&#39;erreur 403 : partager le classeur avec le compte Google</li>
+<li>Tester l&#39;agent dans le panneau (bouton &quot;Tester&quot;)</li>
+</ol>
+<h3>Erreur &quot;Token Google expiré&quot;</h3>
+<p>Le moteur renouvelle automatiquement les tokens via le <code>refresh_token</code>. Si l&#39;erreur persiste :</p>
+<ol>
+<li>Aller dans <strong>Connexions</strong> → <strong>Reconnecter</strong> sur le compte Google concerné</li>
+<li>Reconnecter via le flow OAuth complet</li>
+<li>Vérifier que <code>GOOGLE_CLIENT_ID</code> et <code>GOOGLE_CLIENT_SECRET</code> sont corrects</li>
+</ol>
+<h3>Emails traités en double</h3>
+<p>Le système utilise <code>ProcessedEvent</code> pour dédupliquer. Si des doublons apparaissent :</p>
+<ol>
+<li>Vérifier que la contrainte unique est bien présente en base</li>
+<li>Relancer une migration : <code>npx prisma migrate deploy</code></li>
+</ol>
+<h3>Runs bloqués en statut &quot;queued&quot;</h3>
+<p>Le moteur vérifie les runs queued toutes les 10 secondes au démarrage. Si des runs restent bloqués :</p>
+<ol>
+<li>Vérifier que le moteur tourne : <code>docker compose ps engine</code></li>
+<li>Redémarrer le moteur : <code>docker compose restart engine</code></li>
+<li>Vérifier la connexion entre engine et base de données</li>
+</ol>
+<hr>
+<p><em>Documentation générée pour Workflow Agent v1.0 — Octobre 2026</em></p>
+
+
+</body>
+</html>

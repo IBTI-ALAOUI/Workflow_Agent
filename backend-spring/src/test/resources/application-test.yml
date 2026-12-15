@@ -1,0 +1,20 @@
+# Profil de test : base H2 en mémoire (mode PostgreSQL), schéma créé par Hibernate.
+# Les valeurs ci-dessous sont des valeurs de test uniquement.
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+app:
+  encryption-key: cle-de-chiffrement-de-test
+  jwt:
+    secret: cle-de-test-uniquement-0123456789abcdef
+    expires-in: 1h
+  frontend-url: http://localhost:5173
+  engine:
+    url: http://127.0.0.1:9          # port inutilisé : aucun vrai moteur n'est joint pendant les tests
+    internal-key: cle-interne-de-test

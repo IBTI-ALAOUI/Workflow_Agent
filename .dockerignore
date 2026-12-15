@@ -1,0 +1,17 @@
+# Ignorer tous les node_modules locaux
+**/node_modules
+**/venv
+**/__pycache__
+.env
+.env.*
+!.env.example
+
+# Ignorer les dossiers de build locaux
+**/dist
+
+# Ignorer les fichiers inutiles
+**/*.log
+**/*.md
+.git
+.gitignore
+.vscode

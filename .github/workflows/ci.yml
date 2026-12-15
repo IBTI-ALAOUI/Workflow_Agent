@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PUPPETEER_SKIP_DOWNLOAD: "true"
+
+jobs:
+  engine-et-frontend:
+    name: Moteur et frontend (Node)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Paquet partagé
+        run: npm run build --workspace=shared
+      - name: Client Prisma
+        run: npx prisma generate --schema backend/prisma/schema.prisma
+      - name: Moteur, typage
+        run: npx tsc --noEmit
+        working-directory: engine
+      - name: Moteur, tests
+        run: npx vitest run
+        working-directory: engine
+      - name: Frontend, typage
+        run: npx tsc --noEmit
+        working-directory: frontend
+      - name: Frontend, tests
+        run: npx vitest run
+        working-directory: frontend
+      - name: Frontend, build
+        run: npx vite build
+        working-directory: frontend
+
+  backend-spring:
+    name: Backend Spring (Java)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Tests
+        run: chmod +x mvnw && ./mvnw -B test
+        working-directory: backend-spring

@@ -1,0 +1,55 @@
+# Configuration de l'API Spring Boot.
+# Aucun secret ici : tout vient des variables d'environnement (voir .env.example).
+server:
+  port: ${PORT:3001}
+
+spring:
+  application:
+    name: backend-spring
+  datasource:
+    # Le schéma est créé par Prisma (backend/prisma/schema.prisma) ; stringtype=unspecified
+    # permet d'écrire des chaînes dans les colonnes enum PostgreSQL créées par Prisma.
+    # Par défaut, la connexion est déduite de DATABASE_URL (voir DatabaseUrlPostProcessor), comme pour Prisma et le moteur.
+    # Les valeurs ci-dessous ne servent que si DATABASE_URL est absente. Elles sont vides par défaut : sans quoi
+    # Spring transmettrait le texte « ${POSTGRES_USER} » tel quel quand la variable n'existe pas.
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/${POSTGRES_DB:agent_workflows}?stringtype=unspecified}
+    username: ${POSTGRES_USER:}
+    password: ${POSTGRES_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: none        # Prisma reste propriétaire du schéma
+      naming:
+        # Tables en casse Prisma (« User »), colonnes en snake_case
+        physical-strategy: com.workflowagent.config.PrismaNamingStrategy
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+        # Les colonnes Prisma sont des "timestamp" sans fuseau, stockées en UTC
+        type.preferred_instant_jdbc_type: TIMESTAMP
+  jackson:
+    # Le frontend existant attend du snake_case (user_id, created_at, ...)
+    property-naming-strategy: SNAKE_CASE
+
+app:
+  encryption-key: ${ENCRYPTION_KEY}     # même clé que le moteur : les deux lisent les mêmes credentials chiffrés
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:}
+    client-secret: ${GOOGLE_CLIENT_SECRET:}
+    redirect-uri: ${GOOGLE_REDIRECT_URI:http://localhost:3001/api/oauth/google/callback}
+    auth-url: https://accounts.google.com/o/oauth2/v2/auth
+    token-url: https://oauth2.googleapis.com/token
+    userinfo-url: https://www.googleapis.com/oauth2/v2/userinfo
+    gmail-url: https://gmail.googleapis.com/gmail/v1
+    sheets-url: https://sheets.googleapis.com/v4
+  jwt:
+    secret: ${JWT_SECRET}               # 32 caractères minimum
+    expires-in: ${JWT_EXPIRES_IN:7d}
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  engine:
+    # API interne du moteur Node (relais des formulaires, rechargement des workflows)
+    url: ${ENGINE_URL:http://localhost:${ENGINE_PORT:3002}}
+    internal-key: ${INTERNAL_KEY:}      # clé partagée avec le moteur (obligatoire pour /hooks)
+    timeout-seconds: 10
+  hooks:
+    max-payload-bytes: 262144           # taille maximale d'un envoi de formulaire (256 Ko)

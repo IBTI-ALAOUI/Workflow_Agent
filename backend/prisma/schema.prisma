@@ -1,0 +1,228 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String       @id @default(uuid())
+  email         String       @unique
+  password_hash String
+  created_at    DateTime     @default(now())
+  updated_at    DateTime     @updatedAt
+  workflows     Workflow[]
+  credentials   Credential[]
+}
+
+model Workflow {
+  id          String         @id @default(uuid())
+  user_id     String
+  name        String
+  description String?
+  status      WorkflowStatus @default(draft)
+  last_run_at DateTime?
+  created_at  DateTime       @default(now())
+  updated_at  DateTime       @updatedAt
+  user        User           @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  triggers    Trigger[]
+  agents      Agent[]
+  edges       Edge[]
+  runs        Run[]
+  logs        Log[]
+}
+
+enum WorkflowStatus {
+  draft
+  active
+  paused
+}
+
+model Credential {
+  id             String         @id @default(uuid())
+  user_id        String
+  name           String
+  type           CredentialType
+  encrypted_data String
+  created_at     DateTime       @default(now())
+  updated_at     DateTime       @updatedAt
+  user           User           @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  triggers       Trigger[]
+  agents         Agent[]
+}
+
+enum CredentialType {
+  telegram
+  imap
+  llm
+  http
+  smtp
+  google_oauth
+}
+
+model Trigger {
+  id                   String      @id @default(uuid())
+  workflow_id          String
+  name                 String
+  type                 TriggerType
+  config               Json
+  credential_id        String?
+  enabled              Boolean     @default(true)
+  poll_interval_seconds Int        @default(60)
+  last_checked_at      DateTime?
+  cursor               String?
+  position_x           Float       @default(100)
+  position_y           Float       @default(100)
+  created_at           DateTime    @default(now())
+  updated_at           DateTime    @updatedAt
+  workflow             Workflow    @relation(fields: [workflow_id], references: [id], onDelete: Cascade)
+  credential           Credential? @relation(fields: [credential_id], references: [id])
+  runs                 Run[]
+  processed_events     ProcessedEvent[]
+}
+
+enum TriggerType {
+  telegram
+  email_imap
+  webhook
+  schedule
+  gmail
+  google_sheets
+}
+
+model Agent {
+  id               String     @id @default(uuid())
+  workflow_id      String
+  name             String
+  type             AgentType
+  instructions     String?
+  config           Json
+  credential_id    String?
+  input_template   String?
+  schema_output    Json?                     // JSON Schema de sortie (ex: [{name:"summary",type:"string",required:true}])
+  timeout_seconds  Int        @default(30)
+  max_retries      Int        @default(2)
+  enabled          Boolean    @default(true)
+  position_x       Float      @default(300)
+  position_y       Float      @default(100)
+  created_at       DateTime   @default(now())
+  updated_at       DateTime   @updatedAt
+  workflow         Workflow   @relation(fields: [workflow_id], references: [id], onDelete: Cascade)
+  credential       Credential? @relation(fields: [credential_id], references: [id])
+  target_edges     Edge[]     @relation("TargetAgent")
+  run_steps        RunStep[]
+}
+
+enum AgentType {
+  llm
+  http_request
+  send_telegram
+  send_email
+  condition
+  transform
+  sheets_append
+  set_data
+  ml_prediction
+}
+
+model Edge {
+  id              String     @id @default(uuid())
+  workflow_id     String
+  source_type     SourceType
+  source_id       String
+  target_agent_id String
+  condition       String?
+  sort_order      Int        @default(0)
+  created_at      DateTime   @default(now())
+  updated_at      DateTime   @updatedAt
+  workflow        Workflow   @relation(fields: [workflow_id], references: [id], onDelete: Cascade)
+  target_agent    Agent      @relation("TargetAgent", fields: [target_agent_id], references: [id], onDelete: Cascade)
+}
+
+enum SourceType {
+  trigger
+  agent
+}
+
+model ProcessedEvent {
+  id          String   @id @default(uuid())
+  trigger_id  String
+  external_id String
+  created_at  DateTime @default(now())
+  trigger     Trigger  @relation(fields: [trigger_id], references: [id], onDelete: Cascade)
+
+  @@unique([trigger_id, external_id])
+}
+
+model Run {
+  id              String    @id @default(uuid())
+  workflow_id     String
+  trigger_id      String
+  status          RunStatus @default(queued)
+  trigger_payload Json
+  started_at      DateTime?
+  finished_at     DateTime?
+  duration_ms     Int?
+  error_message   String?
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @updatedAt
+  workflow        Workflow  @relation(fields: [workflow_id], references: [id], onDelete: Cascade)
+  trigger         Trigger   @relation(fields: [trigger_id], references: [id])
+  steps           RunStep[]
+  logs            Log[]
+}
+
+enum RunStatus {
+  queued
+  running
+  success
+  failed
+  partial
+}
+
+model RunStep {
+  id            String     @id @default(uuid())
+  run_id        String
+  agent_id      String
+  status        StepStatus @default(pending)
+  input         Json?
+  output        Json?
+  error_message String?
+  attempt       Int        @default(1)
+  started_at    DateTime?
+  finished_at   DateTime?
+  duration_ms   Int?
+  created_at    DateTime   @default(now())
+  updated_at    DateTime   @updatedAt
+  run           Run        @relation(fields: [run_id], references: [id], onDelete: Cascade)
+  agent         Agent      @relation(fields: [agent_id], references: [id])
+}
+
+enum StepStatus {
+  pending
+  running
+  success
+  failed
+  skipped
+}
+
+model Log {
+  id          String   @id @default(uuid())
+  run_id      String?
+  workflow_id String
+  level       LogLevel @default(info)
+  message     String
+  context     Json?
+  created_at  DateTime @default(now())
+  run         Run?     @relation(fields: [run_id], references: [id], onDelete: SetNull)
+  workflow    Workflow @relation(fields: [workflow_id], references: [id], onDelete: Cascade)
+}
+
+enum LogLevel {
+  info
+  warn
+  error
+}

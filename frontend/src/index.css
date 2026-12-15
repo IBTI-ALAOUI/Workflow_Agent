@@ -1,0 +1,221 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Système visuel — « l'établi » : le canvas mène, le chrome s'efface.
+ *  - la couleur d'accent (indigo = rouge de l'application) signale une action ou un état, jamais un décor ;
+ *  - contrôles à 8 px, cartes et nœuds à 12 px, bordures fines plutôt qu'ombres lourdes ;
+ *  - Geist pour le texte, Geist Mono pour les valeurs techniques.
+ */
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    @apply bg-navy-50 text-navy-900 antialiased;
+    font-family: Geist, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3 {
+    letter-spacing: -0.015em;
+  }
+
+  /* Focus clavier visible et cohérent partout (les champs ont leur propre anneau) */
+  :where(a, button, [role='switch'], [role='menuitem'], summary):focus-visible {
+    outline: 2px solid rgb(var(--c-indigo-500));
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: rgb(var(--c-indigo-200));
+    color: rgb(var(--c-navy-900));
+  }
+
+  /* Respect de la préférence « réduire les animations » */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98];
+  }
+
+  .btn-primary {
+    @apply btn bg-indigo-500 text-white shadow-sm hover:bg-indigo-600 active:bg-indigo-700;
+  }
+
+  .btn-secondary {
+    @apply btn bg-surface text-slate-700 border border-slate-300 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700;
+  }
+
+  .btn-danger {
+    @apply btn bg-red-600 text-white hover:bg-[#B91C1C];
+  }
+
+  .btn-ghost {
+    @apply btn text-slate-600 hover:bg-slate-100 hover:text-slate-900;
+  }
+
+  .btn-sm {
+    @apply px-3 py-1.5 text-[13px];
+  }
+
+  .card {
+    @apply bg-surface rounded-xl border border-slate-200/60 shadow-card;
+  }
+
+  .input {
+    @apply block w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm placeholder-slate-400 transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-50 disabled:cursor-not-allowed;
+  }
+
+  .label {
+    @apply block text-sm font-medium text-slate-700 mb-1;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium;
+  }
+
+  .badge-green {
+    @apply badge bg-emerald-50 text-emerald-700;
+  }
+
+  .badge-yellow {
+    @apply badge bg-orange-50 text-orange-700;
+  }
+
+  .badge-red {
+    @apply badge bg-red-50 text-red-700;
+  }
+
+  .badge-blue {
+    @apply badge bg-indigo-50 text-indigo-700;
+  }
+
+  .badge-gray {
+    @apply badge bg-slate-100 text-slate-600;
+  }
+
+  .badge-violet {
+    @apply badge bg-violet-50 text-violet-700;
+  }
+
+  .page {
+    @apply p-4 sm:p-8 max-w-6xl;
+  }
+
+  .page-title {
+    @apply text-2xl font-semibold tracking-tight text-slate-900;
+  }
+
+  .page-sub {
+    @apply text-sm text-slate-500 mt-1;
+  }
+}
+
+/* ── Canvas (React Flow) : liens, points de connexion, commandes ─────────────────────────────── */
+
+.react-flow__edge-path {
+  stroke-width: 1.75;
+  transition: stroke 0.15s, stroke-width 0.15s;
+}
+/* Les liens portent un style en ligne : !important pour afficher le survol et la sélection */
+.react-flow__edge:hover .react-flow__edge-path,
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: rgb(var(--c-indigo-600)) !important;
+  stroke-width: 2.5 !important;
+}
+.react-flow__edge-textbg { fill: rgb(var(--c-surface)); }
+.react-flow__edge-text { fill: rgb(var(--c-navy-700)); font-size: 11px; font-weight: 500; }
+.react-flow__connection-path { stroke: rgb(var(--c-indigo-600)); stroke-width: 2; }
+
+.react-flow__handle {
+  transition: transform 0.12s, background-color 0.12s;
+}
+.react-flow__handle:hover {
+  transform: scale(1.4);
+  background-color: rgb(var(--c-indigo-600)) !important;
+}
+
+.react-flow__controls {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgb(var(--c-slate-200));
+  box-shadow: 0 2px 10px rgba(15, 27, 61, 0.06);
+}
+.react-flow__controls-button {
+  width: 32px;
+  height: 32px;
+  background: rgb(var(--c-surface));
+  border-bottom: 1px solid rgb(var(--c-slate-100));
+  color: rgb(var(--c-navy-700));
+}
+.react-flow__controls-button:hover { background: rgb(var(--c-navy-100)); }
+.react-flow__controls-button svg { fill: currentColor; }
+.react-flow__minimap {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgb(var(--c-slate-200));
+  background-color: rgb(var(--c-surface));
+}
+.react-flow__attribution { background: transparent; opacity: 0.6; }
+/* Points de la grille : suivent le thème clair / sombre */
+.react-flow__background circle { fill: rgb(var(--c-slate-300)); }
+
+/* Le panneau de configuration glisse depuis la droite : l'animation répond à un clic sur un nœud */
+@keyframes panneau-entrant {
+  from { opacity: 0; transform: translateX(12px); }
+  to   { opacity: 1; transform: none; }
+}
+.panneau-entrant { animation: panneau-entrant 0.18s ease-out; }
+
+/* Liens animés : un flux corail pendant l'exécution (comme n8n) */
+.react-flow__edge.animated .react-flow__edge-path {
+  stroke: rgb(var(--c-indigo-500)) !important;
+  stroke-width: 2.25 !important;
+  stroke-dasharray: 7 5;
+  animation: flux-donnees 0.7s linear infinite;
+}
+@keyframes flux-donnees { to { stroke-dashoffset: -12; } }
+
+/* Un nœud se pose sur le canvas avec un léger « pop » */
+@keyframes noeud-entree { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+.noeud-entree { animation: noeud-entree 0.18s ease-out; }
+
+/* Badges d'état */
+@keyframes badge-apparait { 0% { transform: scale(0.3); opacity: 0; } 65% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); } }
+.badge-apparait { animation: badge-apparait 0.32s ease-out; }
+@keyframes badge-secoue { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
+.badge-secoue { animation: badge-secoue 0.4s ease-in-out; }
+
+/* Nœud en cours d'exécution : seule animation non déclenchée par l'utilisateur */
+@keyframes noeud-en-cours {
+  0%   { box-shadow: 0 0 0 0 rgb(var(--c-indigo-500) / 0.45); }
+  100% { box-shadow: 0 0 0 10px rgb(var(--c-indigo-500) / 0); }
+}
+.noeud-en-cours { animation: noeud-en-cours 1.6s ease-out infinite; }
+
+/* ── Mode sombre : éléments qui n'utilisent pas la palette (blanc brut, hexadécimaux) ──────────── */
+.dark .bg-white { background-color: rgb(var(--c-surface)); }
+.dark .bg-\[\#F5F5F5\] { background-color: rgb(var(--c-navy-50)); }
+
+/* ── Pages Connexion / Inscription : fond animé et illustration ─────────────────────────────── */
+@keyframes derive-a { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(70px, 50px) scale(1.12); } }
+@keyframes derive-b { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-60px, -50px) scale(1.1); } }
+@keyframes flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.animate-derive-a { animation: derive-a 16s ease-in-out infinite; }
+.animate-derive-b { animation: derive-b 20s ease-in-out infinite; }
+.animate-flotte { animation: flotte 6s ease-in-out infinite; }
+.auth-flux { stroke-dasharray: 6 6; animation: flux-donnees 0.9s linear infinite; }
